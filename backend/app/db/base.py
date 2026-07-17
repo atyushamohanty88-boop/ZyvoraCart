@@ -1,9 +1,5 @@
-from sqlalchemy.orm import DeclarativeBase
+# Import Base class from base_class
+from app.db.base_class import Base  # noqa
 
-
-class Base(DeclarativeBase):
-    """
-    Base class for all SQLAlchemy database models.
-    Supports SQLAlchemy 2.0 type-annotated declarative models.
-    """
-    pass
+# Import all models here so they register on Base.metadata before migrations
+from app.models.user import User  # noqa

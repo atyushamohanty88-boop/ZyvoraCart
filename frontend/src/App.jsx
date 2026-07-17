@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Link, useNavigate } from 'react
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import authService from './services/authService';
+import { useAuth } from './context/AuthContext';
 
 // Mock components for setup validation
 const Home = () => (
@@ -55,33 +56,93 @@ const Home = () => (
   </div>
 );
 
-const Login = () => (
-  <div className="max-w-md mx-auto my-20 bg-white p-8 border border-slate-100 rounded-2xl shadow-sm">
-    <h2 className="text-2xl font-bold text-slate-900 mb-6 text-center">Welcome Back</h2>
-    <p className="text-slate-500 text-sm text-center mb-8">Please enter your credentials to login to ZyvoraCart.</p>
-    <div className="space-y-4">
-      <div>
-        <label className="block text-sm font-semibold text-slate-700 mb-1.5">Email Address</label>
-        <input
-          type="email"
-          placeholder="you@example.com"
-          className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500 transition"
-        />
-      </div>
-      <div>
-        <label className="block text-sm font-semibold text-slate-700 mb-1.5">Password</label>
-        <input
-          type="password"
-          placeholder="••••••••"
-          className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500 transition"
-        />
-      </div>
-      <button className="w-full bg-primary-600 hover:bg-primary-700 text-white font-semibold py-3.5 rounded-xl transition duration-200 shadow-lg shadow-primary-500/20">
-        Sign In
-      </button>
+const Login = () => {
+  const [formData, setFormData] = useState({
+    email: '',
+    password: '',
+  });
+  const [loading, setLoading] = useState(false);
+  const { login } = useAuth();
+  const navigate = useNavigate();
+
+  const handleChange = (e) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const { email, password } = formData;
+
+    if (!email.trim() || !email.includes('@')) {
+      return toast.error('Please enter a valid email address');
+    }
+    if (!password) {
+      return toast.error('Password is required');
+    }
+
+    setLoading(true);
+    try {
+      await login({
+        email: email.trim(),
+        password,
+      });
+      toast.success('Login successful! Welcome back.');
+      navigate('/');
+    } catch (err) {
+      const errorMsg = err.response?.data?.detail || 'Incorrect email or password.';
+      toast.error(errorMsg);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="max-w-md mx-auto my-20 bg-white p-8 border border-slate-100 rounded-2xl shadow-sm">
+      <h2 className="text-2xl font-bold text-slate-900 mb-6 text-center">Welcome Back</h2>
+      <p className="text-slate-500 text-sm text-center mb-8">Please enter your credentials to login to ZyvoraCart.</p>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div>
+          <label htmlFor="login-email" className="block text-sm font-semibold text-slate-700 mb-1.5">Email Address</label>
+          <input
+            id="login-email"
+            type="email"
+            name="email"
+            value={formData.email}
+            onChange={handleChange}
+            placeholder="you@example.com"
+            disabled={loading}
+            className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500 transition disabled:opacity-50"
+            required
+          />
+        </div>
+        <div>
+          <label htmlFor="login-password" className="block text-sm font-semibold text-slate-700 mb-1.5">Password</label>
+          <input
+            id="login-password"
+            type="password"
+            name="password"
+            value={formData.password}
+            onChange={handleChange}
+            placeholder="••••••••"
+            disabled={loading}
+            className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500 transition disabled:opacity-50"
+            required
+          />
+        </div>
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full bg-primary-600 hover:bg-primary-700 text-white font-semibold py-3.5 rounded-xl transition duration-200 shadow-lg shadow-primary-500/20 disabled:opacity-50 flex items-center justify-center"
+        >
+          {loading ? 'Signing In...' : 'Sign In'}
+        </button>
+      </form>
     </div>
-  </div>
-);
+  );
+};
 
 const Register = () => {
   const [formData, setFormData] = useState({
@@ -191,6 +252,8 @@ const Register = () => {
 };
 
 function App() {
+  const { user, logout, isAuthenticated } = useAuth();
+
   return (
     <Router>
       <div className="min-h-screen flex flex-col">
@@ -209,15 +272,29 @@ function App() {
               <Link to="/" className="text-slate-600 hover:text-primary-600 font-semibold transition">
                 Storefront
               </Link>
-              <Link to="/login" className="text-slate-600 hover:text-primary-600 font-semibold transition">
-                Sign In
-              </Link>
-              <Link
-                to="/register"
-                className="bg-primary-50 text-primary-600 hover:bg-primary-100 font-bold px-4 py-2 rounded-xl transition"
-              >
-                Register
-              </Link>
+              {isAuthenticated ? (
+                <>
+                  <span className="text-slate-700 font-semibold">Hi, {user.full_name}</span>
+                  <button
+                    onClick={logout}
+                    className="text-slate-600 hover:text-red-600 font-bold transition cursor-pointer"
+                  >
+                    Logout
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link to="/login" className="text-slate-600 hover:text-primary-600 font-semibold transition">
+                    Sign In
+                  </Link>
+                  <Link
+                    to="/register"
+                    className="bg-primary-50 text-primary-600 hover:bg-primary-100 font-bold px-4 py-2 rounded-xl transition"
+                  >
+                    Register
+                  </Link>
+                </>
+              )}
             </nav>
           </div>
         </header>
