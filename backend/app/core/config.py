@@ -1,3 +1,4 @@
+import os
 from typing import List, Union
 from pydantic import AnyHttpUrl, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -27,8 +28,14 @@ class Settings(BaseSettings):
             self.DATABASE_URL = f"mysql+pymysql://{self.MYSQL_USER}:{self.MYSQL_PASSWORD}@{self.MYSQL_HOST}:{self.MYSQL_PORT}/{self.MYSQL_DB}"
         return self
 
+    # Compute path to root .env file (4 directories up)
+    _root_env_path = os.path.join(
+        os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))),
+        ".env"
+    )
+
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=_root_env_path,
         env_file_encoding="utf-8",
         case_sensitive=True,
         extra="ignore"
