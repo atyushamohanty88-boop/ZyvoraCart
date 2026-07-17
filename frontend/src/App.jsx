@@ -1,6 +1,8 @@
-import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
-import { ToastContainer } from 'react-toastify';
+import { useState } from 'react';
+import { BrowserRouter as Router, Routes, Route, Link, useNavigate } from 'react-router-dom';
+import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import authService from './services/authService';
 
 // Mock components for setup validation
 const Home = () => (
@@ -81,41 +83,112 @@ const Login = () => (
   </div>
 );
 
-const Register = () => (
-  <div className="max-w-md mx-auto my-20 bg-white p-8 border border-slate-100 rounded-2xl shadow-sm">
-    <h2 className="text-2xl font-bold text-slate-900 mb-6 text-center">Create Account</h2>
-    <p className="text-slate-500 text-sm text-center mb-8">Join ZyvoraCart today and experience premium shopping.</p>
-    <div className="space-y-4">
-      <div>
-        <label className="block text-sm font-semibold text-slate-700 mb-1.5">Full Name</label>
-        <input
-          type="text"
-          placeholder="John Doe"
-          className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500 transition"
-        />
-      </div>
-      <div>
-        <label className="block text-sm font-semibold text-slate-700 mb-1.5">Email Address</label>
-        <input
-          type="email"
-          placeholder="you@example.com"
-          className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500 transition"
-        />
-      </div>
-      <div>
-        <label className="block text-sm font-semibold text-slate-700 mb-1.5">Password</label>
-        <input
-          type="password"
-          placeholder="••••••••"
-          className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500 transition"
-        />
-      </div>
-      <button className="w-full bg-primary-600 hover:bg-primary-700 text-white font-semibold py-3.5 rounded-xl transition duration-200 shadow-lg shadow-primary-500/20">
-        Sign Up
-      </button>
+const Register = () => {
+  const [formData, setFormData] = useState({
+    fullName: '',
+    email: '',
+    password: '',
+  });
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
+
+  const handleChange = (e) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const { fullName, email, password } = formData;
+
+    // Local validation checks
+    if (!fullName.trim()) {
+      return toast.error('Full Name is required');
+    }
+    if (!email.trim() || !email.includes('@')) {
+      return toast.error('Please enter a valid email address');
+    }
+    if (password.length < 6) {
+      return toast.error('Password must be at least 6 characters long');
+    }
+
+    setLoading(true);
+    try {
+      await authService.register({
+        email: email.trim(),
+        password,
+        full_name: fullName.trim(),
+      });
+      toast.success('Registration successful! Please sign in.');
+      navigate('/login');
+    } catch (err) {
+      const errorMsg = err.response?.data?.detail || 'Registration failed. Please try again.';
+      toast.error(errorMsg);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="max-w-md mx-auto my-20 bg-white p-8 border border-slate-100 rounded-2xl shadow-sm">
+      <h2 className="text-2xl font-bold text-slate-900 mb-6 text-center">Create Account</h2>
+      <p className="text-slate-500 text-sm text-center mb-8">Join ZyvoraCart today and experience premium shopping.</p>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div>
+          <label htmlFor="register-fullname" className="block text-sm font-semibold text-slate-700 mb-1.5">Full Name</label>
+          <input
+            id="register-fullname"
+            type="text"
+            name="fullName"
+            value={formData.fullName}
+            onChange={handleChange}
+            placeholder="John Doe"
+            disabled={loading}
+            className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500 transition disabled:opacity-50"
+            required
+          />
+        </div>
+        <div>
+          <label htmlFor="register-email" className="block text-sm font-semibold text-slate-700 mb-1.5">Email Address</label>
+          <input
+            id="register-email"
+            type="email"
+            name="email"
+            value={formData.email}
+            onChange={handleChange}
+            placeholder="you@example.com"
+            disabled={loading}
+            className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500 transition disabled:opacity-50"
+            required
+          />
+        </div>
+        <div>
+          <label htmlFor="register-password" className="block text-sm font-semibold text-slate-700 mb-1.5">Password</label>
+          <input
+            id="register-password"
+            type="password"
+            name="password"
+            value={formData.password}
+            onChange={handleChange}
+            placeholder="••••••••"
+            disabled={loading}
+            className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500 transition disabled:opacity-50"
+            required
+          />
+        </div>
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full bg-primary-600 hover:bg-primary-700 text-white font-semibold py-3.5 rounded-xl transition duration-200 shadow-lg shadow-primary-500/20 disabled:opacity-50 flex items-center justify-center gap-2"
+        >
+          {loading ? 'Registering...' : 'Sign Up'}
+        </button>
+      </form>
     </div>
-  </div>
-);
+  );
+};
 
 function App() {
   return (
