@@ -25,6 +25,14 @@ def read_root():
     return {"message": f"Welcome to the {settings.PROJECT_NAME} API"}
 
 
+from app.api.v1.routes import auth
+from app.api.v1.routes import products
+
+# Include Routers
+app.include_router(auth.router, prefix=f"{settings.API_V1_STR}/auth", tags=["auth"])
+app.include_router(products.router, prefix=f"{settings.API_V1_STR}/products", tags=["products"])
+
+
 @app.get(f"{settings.API_V1_STR}/health", tags=["health"])
 def health_check():
     return {

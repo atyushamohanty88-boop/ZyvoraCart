@@ -1,12 +1,28 @@
-# Python
-backend/.venv/
-backend/__pycache__/
-backend/.pytest_cache/
-backend/*.pyc
+# Python Caches & Build artifacts
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/*.pyd
+.pytest_cache/
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
 
-# Node/Vite
-frontend/node_modules/
-frontend/dist/
+# Virtual Environments
+.venv/
+venv/
+ENV/
+backend/.venv/
+frontend/.venv/
+
+# Node/Vite Dependencies & Build outputs
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+dist-ssr/
+**/dist-ssr/
+*.local
 
 # Environment secrets
 .env
@@ -14,8 +30,20 @@ frontend/dist/
 .env.development
 .env.production
 .env.staging
+.env.*.local
 
-# Operating System
+# Logs
+*.log
+logs/
+**/logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Operating System & System Files
+.DS_Store
+.DS_Store?
 Thumbs.db
 ehthumbs.db
 Desktop.ini
@@ -29,3 +57,5 @@ $RECYCLE.BIN/
 *.njsproj
 *.sln
 *.swp
+*.sw?
+

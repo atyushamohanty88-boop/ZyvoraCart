@@ -1,44 +1,29 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap');
+@import url('https://api.fontshare.com/v2/css?f[]=general-sans@200,300,400,500,600,700&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --color-primary-50: #f5f3ff;
-  --color-primary-100: #ede9fe;
-  --color-primary-200: #ddd6fe;
-  --color-primary-300: #c084fc;
-  --color-primary-400: #a855f7;
-  --color-primary-500: #8b5cf6;
-  --color-primary-600: #7c3aed;
-  --color-primary-700: #6d28d9;
-  --color-primary-800: #5b21b6;
-  --color-primary-900: #4c1d95;
+  --color-chalk: #F1F2ED;
+  --color-ink: #14110F;
+  --color-emerald: #10362B;
+  --color-brass: #B08D57;
+  --color-signal: #8C3B2E;
+  --color-mist: #DFE2DA;
 
-  --color-secondary-50: #f0fdf4;
-  --color-secondary-100: #dcfce7;
-  --color-secondary-200: #bbf7d0;
-  --color-secondary-300: #86efac;
-  --color-secondary-400: #4ade80;
-  --color-secondary-500: #22c55e;
-  --color-secondary-600: #16a34a;
-  --color-secondary-700: #15803d;
-  --color-secondary-800: #166534;
-  --color-secondary-900: #14532d;
-
-  --color-dark: #0f172a;
-  --color-dark-card: #1e293b;
-  --color-dark-border: #334155;
-  --color-dark-text: #94a3b8;
+  --font-display: "Fraunces", serif;
+  --font-sans: "General Sans", sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
 }
 
 :root {
-  font-family: 'Inter', sans-serif;
+  font-family: 'General Sans', sans-serif;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
-  background-color: #f8fafc;
-  color: #0f172a;
+  background-color: #F1F2ED; /* Chalk */
+  color: #14110F; /* Ink */
   overflow-x: hidden;
 }
 
@@ -49,14 +34,38 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: #F1F2ED; /* Chalk */
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #DFE2DA; /* Mist */
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #B08D57; /* Brass */
+}
+
+/* Micro-animations and utility focus states */
+.focus-ring {
+  outline: none;
+  transition: box-shadow 0.2s ease-in-out, border-color 0.2s ease-in-out;
+}
+.focus-ring:focus-visible {
+  box-shadow: 0 0 0 2px #F1F2ED, 0 0 0 4px #10362B;
+  border-color: #10362B;
+}
+
+/* Keyboard focus indicators default */
+*:focus-visible {
+  outline: 2px solid #10362B;
+  outline-offset: 2px;
+}
+
+/* Custom scroll snap utilities */
+.scroll-snap-x {
+  scroll-snap-type: x mandatory;
+}
+.scroll-snap-align-start {
+  scroll-snap-align: start;
 }

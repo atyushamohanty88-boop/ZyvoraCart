@@ -23,6 +23,7 @@ def db_session():
     pre_clean_session = Session()
     try:
         pre_clean_session.execute(text("DELETE FROM users;"))
+        pre_clean_session.execute(text("DELETE FROM products;"))
         pre_clean_session.commit()
     except Exception:
         pre_clean_session.rollback()
@@ -38,6 +39,7 @@ def db_session():
         clean_session = Session()
         try:
             clean_session.execute(text("DELETE FROM users;"))
+            clean_session.execute(text("DELETE FROM products;"))
             clean_session.commit()
         except Exception:
             clean_session.rollback()
